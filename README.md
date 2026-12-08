@@ -6,12 +6,12 @@
 APOD image: <!-- apod_last_update_date --> (last updated 2026-12-01)
         </th>
         <th style="text-align: center">
-IOTD image: <!-- iotd_last_update_date --> (last updated 2026-12-07)
+IOTD image: <!-- iotd_last_update_date --> (last updated 2026-12-08)
         </th>
     </tr>
     <tr>
         <td style="text-align: center">
-<!-- apod_last_update_status --><i>(attempted 2026-12-07 - 503 - Service Unavailable)</i>
+<!-- apod_last_update_status --><i>(attempted 2026-12-08 - 503 - Service Unavailable)</i>
         </td>
         <td style="text-align: center">
 <!-- iotd_last_update_status -->
@@ -22,7 +22,7 @@ IOTD image: <!-- iotd_last_update_date --> (last updated 2026-12-07)
 <a href="https://science.nasa.gov/wp-content/themes/nasa-child/assets/images/nasa-logo@2x.png"><img alt="apod" src="https://science.nasa.gov/wp-content/themes/nasa-child/assets/images/nasa-logo@2x.png" height="300" /></a>
         </td>
         <td>
-<a href="https://www.nasa.gov/image-detail/afs-8-101-1331/"><img alt="iotd" src="https://www.nasa.gov/wp-content/uploads/2026/12/ksc-20261117-ph-kls01-0048orig.jpg?h=300" height="300" /></a>
+<a href="https://www.nasa.gov/image-detail/nasa-reveals-first-roman-space-telescopeimages-at-agu-2026/"><img alt="iotd" src="https://www.nasa.gov/wp-content/uploads/2026/12/acd26-0161-022.jpg?h=300" height="300" /></a>
         </td>
     </tr>
 </table>
