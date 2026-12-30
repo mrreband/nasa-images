@@ -24,18 +24,27 @@ def write_readme(file_contents):
     write_file_contents(file_path=readme_path, file_contents=file_contents)
 
 
+def _http_error_result(ex):
+    """
+    build an image result dict from an HTTPError exception
+    """
+    status_code = ex.response.status_code if ex.response is not None else None
+    error = f"{status_code} - {ex.response.reason}" if ex.response is not None else str(ex)
+    return {"update": False, "url": None, "error": error, "status_code": status_code}
+
+
 def get_apod(img_height):
     try:
         page_data = apod.get_post()
         image_url = apod.get_image_url(page_data=page_data)
-        update_apod = True
-        apod_url_line = f'<a href="{image_url}"><img alt="apod" src="{image_url}" height="{img_height}" /></a>\n'
-        apod_error = None
+        return {
+            "update": True,
+            "url": f'<a href="{image_url}"><img alt="apod" src="{image_url}" height="{img_height}" /></a>\n',
+            "error": None,
+            "status_code": 200,
+        }
     except HTTPError as ex:
-        update_apod = False
-        apod_url_line = None
-        apod_error = f"{ex.response.status_code} - {ex.response.reason}"
-    return {"update": update_apod, "url": apod_url_line, "error": apod_error}
+        return _http_error_result(ex)
 
 
 def get_iotd(img_height):
@@ -43,20 +52,39 @@ def get_iotd(img_height):
         last_post = iotd.get_feed(iotd.iotd_url, 1)[0]
         last_post_url = last_post["link"]
         image_url = iotd.get_iotd_image_url(last_post_url, height=img_height)
-        iotd_url_line = f'<a href="{last_post_url}"><img alt="iotd" src="{image_url}" height="{img_height}" /></a>\n'
-        iotd_error = None
-        update_iotd = True
+        return {
+            "update": True,
+            "url": f'<a href="{last_post_url}"><img alt="iotd" src="{image_url}" height="{img_height}" /></a>\n',
+            "error": None,
+            "status_code": 200,
+        }
     except HTTPError as ex:
-        iotd_error = f"{ex.response.status_code} - {ex.response.reason}"
-        update_iotd = False
-        iotd_url_line = None
-    return {"update": update_iotd, "url": iotd_url_line, "error": iotd_error}
+        return _http_error_result(ex)
+
+
+def get_status_badge(image_data):
+    """
+    build a shields.io HTTP status badge for the latest image fetch
+    """
+    status_code = image_data.get("status_code")
+    if image_data.get("error"):
+        if status_code is None:
+            prefix = str(image_data["error"]).split(" - ", 1)[0].strip()
+            if prefix.isdigit():
+                status_code = int(prefix)
+        if status_code is not None:
+            return f'<img alt="HTTP {status_code}" src="https://img.shields.io/badge/http-{status_code}-red" />'
+        return '<img alt="HTTP error" src="https://img.shields.io/badge/http-error-red" />'
+
+    code = 200 if status_code is None else status_code
+    if code == 200:
+        return '<img alt="HTTP 200" src="https://img.shields.io/badge/http-200%20OK-brightgreen" />'
+    return f'<img alt="HTTP {code}" src="https://img.shields.io/badge/http-{code}-brightgreen" />'
 
 
 def update_image_section(readme, image_type, image_data, today):
     """
     update README lines for a specific image type (apod or iotd)
-    todo: use badges to indicate last run status
     """
     logger.debug(f"update image section: image_type = {image_type} today = {today}")
     logger.debug(f"image_data = {image_data}")
@@ -65,12 +93,13 @@ def update_image_section(readme, image_type, image_data, today):
             logger.info(f"update {image_type} last updated date to {today}")
             readme[idx] = f"{image_type.upper()} image: <!-- {image_type}_last_update_date --> (last updated {today})\n"
         elif readme[idx].startswith(f"<!-- {image_type}_last_update_status -->"):
+            badge = get_status_badge(image_data)
             if image_data["error"]:
                 logger.info(f"update {image_type} last update status with error {image_data['error']}")
-                readme[idx] = f"<!-- {image_type}_last_update_status --><i>(attempted {today} - {image_data['error']})</i>\n"
+                readme[idx] = f"<!-- {image_type}_last_update_status -->{badge} <i>(attempted {today} - {image_data['error']})</i>\n"
             else:
                 logger.info(f"update {image_type} last update status with no errors")
-                readme[idx] = f"<!-- {image_type}_last_update_status -->\n"
+                readme[idx] = f"<!-- {image_type}_last_update_status -->{badge}\n"
         elif f'<img alt="{image_type}"' in readme[idx] and image_data["update"]:
             logger.info(f"set {image_type} image url to {image_data['url']}")
             readme[idx] = image_data["url"]
